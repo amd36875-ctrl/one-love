@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Love, Every Language</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0b0704;color:#fff4e6;font-family:system-ui,sans-serif;display:flex;justify-content:center}
+main{width:min(100vw,460px,56.25vh);min-width:300px;text-align:center}
+.stage{position:relative;aspect-ratio:36/37;overflow:hidden;cursor:pointer}
+canvas{width:100%;height:100%;display:block}
+.stage:after{content:"";position:absolute;inset:0;background:linear-gradient(#0b0704aa,#0000 16%,#0000 88%,#0b0704),radial-gradient(#0000 55%,#0b0704aa)}
+#cap,#big,#chip{position:absolute;left:0;right:0;z-index:2;pointer-events:none;text-shadow:0 2px 18px #000,0 0 6px #000;transition:opacity .5s}
+#cap{top:5%;font:italic 30px/1.15 'Instrument Serif',Georgia,serif;white-space:pre-line}
+#big{top:47%;font:700 42px 'Playfair Display',Georgia,serif}
+#chip{top:72%;font:italic 19px 'Instrument Serif',Georgia,serif}
+h1{font-size:14px;line-height:1.35;padding:6px 12px 10px}
+.ed{margin:0 14px;border:1px solid #ffd6a52e;border-radius:10px;background:#17100c;text-align:left;font:11px/1.6 ui-monospace,monospace}
+.bar{display:flex;justify-content:space-between;padding:4px 10px;border-bottom:1px solid #ffd6a51f;color:#bca48c;font-size:9px}
+pre{font:inherit;padding:6px 10px;height:118px;white-space:pre-wrap}
+p{font-size:11px;padding:10px;color:#cbb59f}
+</style></head><body><main><audio id="m" src="song.mp3" autoplay loop preload="auto" playsinline></audio>
+<div class="stage" id="st"><canvas id="c"></canvas><div id="cap"></div><div id="big">I love you</div><div id="chip"></div></div>
+<h1>I wrote “I love you” in 60 languages<br>and it turned into you</h1>
+<div class="ed"><div class="bar"><span>for-her.ts</span><span id="n"></span></div><pre id="t"></pre></div>
+<p id="h">tap anywhere for music</p>
+</main><script>
+const L="English:I love you|Bangla:তোমাকে ভালোবাসি|Spanish:Te amo|French:Je t’aime|Italian:Ti amo|German:Ich liebe dich|Portuguese:Eu te amo|Hindi:मैं तुमसे प्यार करता हूँ|Urdu:میں تم سے پیار کرتا ہوں|Arabic:أحبك|Persian:دوستت دارم|Turkish:Seni seviyorum|Russian:Я тебя люблю|Ukrainian:Я тебе кохаю|Polish:Kocham cię|Czech:Miluji tě|Slovak:Ľúbim ťa|Romanian:Te iubesc|Swedish:Jag älskar dig|Norwegian:Jeg elsker deg|Danish:Jeg elsker dig|Finnish:Rakastan sinua|Icelandic:Ég elska þig|Dutch:Ik hou van jou|Afrikaans:Ek is lief vir jou|Greek:Σ’ αγαπώ|Hungarian:Szeretlek|Croatian:Volim te|Slovene:Ljubim te|Bulgarian:Обичам те|Serbian:Волим те|Macedonian:Те сакам|Albanian:Të dua|Lithuanian:Aš tave myliu|Latvian:Es tevi mīlu|Estonian:Ma armastan sind|Irish:Is breá liom tú|Welsh:Rwy’n dy garu di|Catalan:T’estimo|Basque:Maite zaitut|Latin:Te amo|Chinese:我爱你|Japanese:愛してる|Korean:사랑해|Vietnamese:Anh yêu em|Thai:ฉันรักคุณ|Indonesian:Aku cinta kamu|Malay:Saya cintakan awak|Filipino:Mahal kita|Swahili:Nakupenda|Zulu:Ngiyakuthanda|Hawaiian:Aloha wau iā ʻoe|Tamil:நான் உன்னை காதலிக்கிறேன்|Telugu:నేను నిన్ను ప్రేమిస్తున్నాను|Gujarati:હું તને પ્રેમ કરું છું|Marathi:माझं तुझ्यावर प्रेम आहे|Nepali:म तिमीलाई माया गर्छु|Armenian:Ես քեզ սիրում եմ|Georgian:მიყვარხარ|Hebrew:אני אוהב אותך".split("|").map(s=>s.split(":"));
+const CODE=["type('I love you')","const words = inEveryLanguage(60)","camera.pullOut({ slowly: true })","words.turnInto(herPhoto)","touch(eyes, smile, earring).glow()","MIM.forever()"];
+const $=id=>document.getElementById(id),cv=$("c"),g=cv.getContext("2d"),F="px 'Playfair Display',Georgia,serif";
+const img=new Image();let W,H,D,words=[],tone,pat,cache,t0;
+const S=2.5,TOP=0,BOT=1100;
+function mk(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;return c}
+function build(){
+ tone=mk(img.width,img.height);const t=tone.getContext("2d");t.drawImage(img,0,0);
+ const d=t.getImageData(0,0,img.width,img.height),a=d.data;
+ for(let i=0;i<a.length;i+=4){const l=a[i]*.3+a[i+1]*.59+a[i+2]*.11,s=[l*1.22+12,l*1.0+6,l*.8];
+  for(let k=0;k<3;k++)a[i+k]=((s[k]*.6+a[i+k]*.4)-105)*1.22+122}
+ t.putImageData(d,0,0);
+ const m=mk(10,10).getContext("2d");let n=0,row=0;
+ for(let y=TOP;y<BOT;y+=5.6,row++){let x=-(row*13%40);while(x<img.width){
+  const e=L[(n*7+row)%60];m.font="700 6"+F;const w=m.measureText(e[1]).width;
+  words.push({x,y:y+5,w,s:e[1],l:e[0]});x+=w+1.6;n++}}
+ $("n").textContent=words.length.toLocaleString()+" “I love you”s";
+ cache=mk(img.width*S,BOT*S);const c=cache.getContext("2d");c.scale(S,S);
+ c.fillStyle="#fff";c.font="700 6"+F;for(const w of words)c.fillText(w.s,w.x,w.y);
+ c.globalCompositeOperation="source-in";c.drawImage(tone,0,0);
+ c.globalCompositeOperation="destination-over";c.globalAlpha=.34;c.drawImage(tone,0,0);
+}
+function size(){D=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*D;cv.height=H*D}
+/* [seconds, x, y, zoom] ; zoom 1 = photo fills the width */
+const K=[[0,381,520,17],[1.6,381,520,14],[4.2,381,520,3.2],[6,381,520,1],[8.2,385,515,1.05],[9.4,645,410,4.6],[10.3,655,410,4.9],[11.4,660,675,4.6],[12.3,668,678,4.9],[13.4,415,590,4.6],[14.3,418,598,4.9],[16,381,520,1]];
+function cam(t){let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const a=K[i],b=K[i+1];
+ let p=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0])));p=p*p*(3-2*p);
+ const z=a[3]*Math.pow(b[3]/a[3],p),q=a[3]==b[3]?p:(1/z-1/a[3])/(1/b[3]-1/a[3]);
+ return{x:a[1]+(b[1]-a[1])*q,y:a[2]+(b[2]-a[2])*q,z}}
+function frame(now){
+ const t=Math.min(16,(now-t0)/1000),c=cam(t),k=c.z*W/img.width;
+ g.setTransform(D,0,0,D,0,0);g.fillStyle="#140b06";g.fillRect(0,0,W,H);
+ g.translate(W/2,H/2);g.scale(k,k);g.translate(-c.x,-c.y);
+ if(k*D<S*1.3)g.drawImage(cache,0,0,img.width,BOT);
+ else{
+  g.globalAlpha=c.z>3.5&&t>8?.62:.34;g.drawImage(tone,0,0);g.globalAlpha=1;g.font="700 6"+F;
+  const warm=Math.max(0,Math.min(1,(c.z-3.5)/6))*(t<5?1:0),x0=c.x-W/2/k,x1=c.x+W/2/k,y0=c.y-H/2/k,y1=c.y+H/2/k;
+  const vis=words.filter(w=>w.x<x1&&w.x+w.w>x0&&w.y>y0&&w.y-7<y1);
+  g.fillStyle=pat;for(const w of vis)g.fillText(w.s,w.x,w.y);
+  if(warm)vis.forEach((w,i)=>{g.fillStyle=`rgba(255,${190+i%4*16},${130+i%3*28},${warm*(.25+i%5*.18)})`;g.fillText(w.s,w.x,w.y)});
+ }
+ let focus=t>9&&t<10.6?"eyes":t>11.1&&t<12.6?"smile":t>13.1&&t<14.6?"earring":"";
+ if(focus){g.setTransform(D,0,0,D,0,0);g.globalCompositeOperation="lighter";
+  const r=g.createRadialGradient(W/2,H/2,0,W/2,H/2,W*.28);r.addColorStop(0,"rgba(255,170,100,.28)");r.addColorStop(1,"rgba(0,0,0,0)");
+  g.fillStyle=r;g.fillRect(0,0,W,H);g.globalCompositeOperation="source-over"}
+ $("chip").textContent=focus?L[Math.floor(t*2)%60][0]:"";
+ $("big").style.opacity=t<2?1:0;
+ $("cap").textContent=t<2.2?"before 2026 ends,\nI made you this":t<5.6?"one love, every language":t<9?"until it became you":t>15?"forever yours":"";
+ const all=CODE.join("\n");$("t").textContent=all.slice(0,Math.floor(t*11))+"▍";
+ requestAnimationFrame(frame);
+}
+img.onload=async()=>{try{await Promise.race([document.fonts.load("700 20px 'Playfair Display'"),new Promise(r=>setTimeout(r,2000))])}catch(e){}
+ size();build();pat=g.createPattern(tone,"no-repeat");t0=performance.now();requestAnimationFrame(frame)};
+img.src="gf.jpg";
+addEventListener("resize",()=>{if(W)size()});
+const m=$("m"),hint=()=>$("h").textContent="tap the picture to replay";
+m.addEventListener("playing",hint);
+m.play().catch(()=>{});
+addEventListener("click",e=>{
+ if(m.paused){m.play().catch(()=>{});t0=performance.now()}
+ else if($("st").contains(e.target)){t0=performance.now();m.currentTime=0}
+});
+</script></body></html>
